@@ -1,0 +1,118 @@
+# -*- coding: utf-8 -*-
+"""YOLOv8 训练脚本（成员B）
+
+用法:
+  # 用 configs/train_config.yml 的默认配置训练
+  python training/train.py
+
+  # 快速冒烟测试（小数据、少轮次）
+  python training/train.py --epochs 3 --imgsz 320 --batch 8 --name smoke
+
+  # 命令行覆盖任意配置项
+  python training/train.py --model yolov8s.pt --epochs 100 --device 0
+"""
+import argparse
+import os
+import shutil
+import sys
+
+import yaml
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DEFAULT_CFG = os.path.join(ROOT, "configs", "train_config.yml")
+MODELS_DIR = os.path.join(ROOT, "models")
+
+
+def load_config(path):
+    with open(path, "r", encoding="utf-8") as f:
+        return yaml.safe_load(f) or {}
+
+
+def main():
+    ap = argparse.ArgumentParser(description="YOLOv8 头盔检测训练")
+    ap.add_argument("--config", default=DEFAULT_CFG)
+    ap.add_argument("--model", default=None)
+    ap.add_argument("--data", default=None)
+    ap.add_argument("--epochs", type=int, default=None)
+    ap.add_argument("--imgsz", type=int, default=None)
+    ap.add_argument("--batch", type=int, default=None)
+    ap.add_argument("--device", default=None)
+    ap.add_argument("--workers", type=int, default=None)
+    ap.add_argument("--name", default=None)
+    ap.add_argument("--project", default=None)
+    ap.add_argument("--resume", action="store_true")
+    args = ap.parse_args()
+
+    cfg = load_config(args.config)
+    for key in ("model", "data", "epochs", "imgsz", "batch", "device", "workers", "name", "project"):
+        val = getattr(args, key)
+        if val is not None:
+            cfg[key] = val
+
+    model_path = cfg.get("model", "yolov8n.pt")
+    if not os.path.exists(model_path):
+        sys.exit("找不到预训练权重: %s" % model_path)
+    if not os.path.exists(cfg["data"]):
+        sys.exit("找不到数据集配置: %s" % cfg["data"])
+
+    try:
+        from ultralytics import YOLO
+    except ImportError:
+        sys.exit("缺少 ultralytics，请先 pip install ultralytics")
+
+    print("[train] model=%s" % model_path)
+    print("[train] data=%s" % cfg["data"])
+    print("[train] epochs=%s imgsz=%s batch=%s device=%s" %
+          (cfg.get("epochs"), cfg.get("imgsz"), cfg.get("batch"), cfg.get("device")))
+
+    model = YOLO(model_path)
+    results = model.train(
+        data=cfg["data"],
+        epochs=cfg.get("epochs", 80),
+        imgsz=cfg.get("imgsz", 640),
+        batch=cfg.get("batch", 16),
+        device=cfg.get("device", "cpu"),
+        workers=cfg.get("workers", 4),
+        optimizer=cfg.get("optimizer", "auto"),
+        lr0=cfg.get("lr0", 0.01),
+        lrf=cfg.get("lrf", 0.01),
+        momentum=cfg.get("momentum", 0.937),
+        weight_decay=cfg.get("weight_decay", 0.0005),
+        warmup_epochs=cfg.get("warmup_epochs", 3.0),
+        hsv_h=cfg.get("hsv_h", 0.015),
+        hsv_s=cfg.get("hsv_s", 0.5),
+        hsv_v=cfg.get("hsv_v", 0.4),
+        degrees=cfg.get("degrees", 0.0),
+        translate=cfg.get("translate", 0.1),
+        scale=cfg.get("scale", 0.4),
+        fliplr=cfg.get("fliplr", 0.5),
+        mosaic=cfg.get("mosaic", 1.0),
+        close_mosaic=cfg.get("close_mosaic", 10),
+        patience=cfg.get("patience", 20),
+        save_period=cfg.get("save_period", 10),
+        project=os.path.join(ROOT, cfg.get("project", "runs")),
+        name=cfg.get("name", "helmet_yolov8n"),
+        exist_ok=True,
+        val=cfg.get("val", True),
+        plots=cfg.get("plots", True),
+        resume=args.resume,
+    )
+
+    save_dir = getattr(model.trainer, "save_dir", None)
+    if save_dir:
+        best = os.path.join(str(save_dir), "weights", "best.pt")
+        if os.path.exists(best):
+            os.makedirs(MODELS_DIR, exist_ok=True)
+            dst = os.path.join(MODELS_DIR, "helmet_best.pt")
+            shutil.copyfile(best, dst)
+            print("[train] 最佳权重已归档: %s" % dst)
+
+    metrics = getattr(results, "results_dict", None) or {}
+    if metrics:
+        print("[train] 最终指标:")
+        for k, v in metrics.items():
+            print("   %-22s %.4f" % (k, v) if isinstance(v, float) else "   %s %s" % (k, v))
+
+
+if __name__ == "__main__":
+    main()
