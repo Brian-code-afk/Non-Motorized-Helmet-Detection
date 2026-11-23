@@ -1,0 +1,32 @@
+# 数据集与权重（绝对不要上传）
+data/raw/
+data/processed/
+models/
+*.pt
+*.onnx
+*.pth
+
+# Python 字节码与缓存
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 训练与运行产生的日志/结果
+runs/
+logs/
+wandb/
+
+# 虚拟环境
+venv/
+env/
+.venv/
+.conda/
+
+# 操作系统与编辑器文件
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# Jupyter Notebook 检查点
+.ipynb_checkpoints/
