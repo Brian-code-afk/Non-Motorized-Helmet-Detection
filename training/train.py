@@ -98,14 +98,19 @@ def main():
         resume=args.resume,
     )
 
+    # 冒烟/短轮次训练只用于验证流程，不覆盖正式权重
+    archive = cfg.get("epochs", 80) >= 10 and "smoke" not in str(cfg.get("name", ""))
     save_dir = getattr(model.trainer, "save_dir", None)
-    if save_dir:
+    if save_dir and archive:
         best = os.path.join(str(save_dir), "weights", "best.pt")
         if os.path.exists(best):
             os.makedirs(MODELS_DIR, exist_ok=True)
             dst = os.path.join(MODELS_DIR, "helmet_best.pt")
             shutil.copyfile(best, dst)
             print("[train] 最佳权重已归档: %s" % dst)
+    elif save_dir:
+        print("[train] 冒烟模式：权重保留在 %s，不覆盖 models/helmet_best.pt" %
+              os.path.join(str(save_dir), "weights", "best.pt"))
 
     metrics = getattr(results, "results_dict", None) or {}
     if metrics:

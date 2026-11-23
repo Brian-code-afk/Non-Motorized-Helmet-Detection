@@ -67,7 +67,7 @@ def health():
 
 
 @app.post("/detect")
-async def detect(file: UploadFile = File(...), conf: float = 0.25):
+async def detect(file: UploadFile = File(...), conf: float = 0.25, imgsz: int = 640):
     import cv2
     import numpy as np
     from PIL import Image
@@ -86,7 +86,8 @@ async def detect(file: UploadFile = File(...), conf: float = 0.25):
     except FileNotFoundError as e:
         return JSONResponse({"error": str(e)}, status_code=503)
 
-    results = model.predict(source=img, conf=conf, verbose=False)
+    # 显式指定 imgsz：权重里记录的训练分辨率（如 416）会作为默认值，直接用会掉召回
+    results = model.predict(source=img, conf=conf, imgsz=imgsz, verbose=False)
     r = results[0]
     names = model.names
     detections, count = [], {}

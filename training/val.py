@@ -13,6 +13,23 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def count_split_images(data_yaml, split):
+    """从 data.yaml 找到该 split 的图片目录并统计图片数。"""
+    import yaml
+    try:
+        with open(data_yaml, "r", encoding="utf-8") as f:
+            cfg = yaml.safe_load(f) or {}
+        base = cfg.get("path") or os.path.dirname(os.path.abspath(data_yaml))
+        rel = cfg.get(split) or cfg.get("val")
+        if not rel:
+            return 0
+        d = rel if os.path.isabs(rel) else os.path.join(base, rel)
+        exts = (".jpg", ".jpeg", ".png", ".bmp", ".webp")
+        return len([p for p in os.listdir(d) if p.lower().endswith(exts)])
+    except Exception:
+        return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description="YOLOv8 头盔检测验证")
     ap.add_argument("--weights", default=os.path.join(ROOT, "models", "helmet_best.pt"))
@@ -33,11 +50,15 @@ def main():
 
     model = YOLO(args.weights)
     metrics = model.val(data=args.data, split=args.split, imgsz=args.imgsz,
-                        batch=args.batch, device=args.device, conf=args.conf, iou=args.iou)
+                        batch=args.batch, device=args.device, conf=args.conf, iou=args.iou,
+                        project=os.path.join(ROOT, "runs"), name="val_%s" % args.split,
+                        exist_ok=True)
 
     names = model.names
+    nt = getattr(metrics, "nt_per_image", None)
+    n_img = count_split_images(args.data, args.split) or (len(nt) if nt is not None else 0)
     print("=" * 56)
-    print("验证集: %s   图片数: %d" % (args.split, len(metrics.speed) and getattr(metrics, "seen", 0)))
+    print("验证集: %s   图片数: %d" % (args.split, n_img))
     print("%-14s %8s %8s %8s %8s" % ("类别", "P", "R", "mAP50", "mAP50-95"))
     for i, n in names.items():
         p, r = metrics.box.p[i], metrics.box.r[i]

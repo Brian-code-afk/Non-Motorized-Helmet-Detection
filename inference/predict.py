@@ -71,7 +71,7 @@ def main():
         source=args.source if (is_video or os.path.isdir(args.source)) else files,
         conf=args.conf, iou=args.iou, imgsz=args.imgsz, device=args.device,
         classes=keep_ids, save=True, save_txt=args.save_txt, save_conf=args.save_txt,
-        project=args.out, name="exp", exist_ok=True, verbose=False,
+        project=os.path.abspath(args.out), name="exp", exist_ok=True, verbose=False,
     )
 
     for r in results:
