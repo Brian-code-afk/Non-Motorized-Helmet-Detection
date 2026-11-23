@@ -1,0 +1,42 @@
+# 训练超参数配置（成员B维护）
+# training/train.py 会读取本文件，命令行参数可覆盖其中同名项
+
+# 模型与数据
+model: D:/helmet_yolo/weights/yolov8n.pt   # 预训练权重（COCO 迁移学习起点）
+data: D:/helmet_yolo/dataset_2cls/data.yaml # 数据集配置
+
+# 训练规模
+epochs: 80
+imgsz: 640
+batch: 16
+device: cpu          # 有 GPU 改成 0
+workers: 4
+
+# 优化
+optimizer: auto
+lr0: 0.01
+lrf: 0.01
+momentum: 0.937
+weight_decay: 0.0005
+warmup_epochs: 3.0
+
+# 数据增强（小目标场景，适度增强）
+hsv_h: 0.015
+hsv_s: 0.5
+hsv_v: 0.4
+degrees: 0.0
+translate: 0.1
+scale: 0.4
+fliplr: 0.5
+mosaic: 1.0
+close_mosaic: 10
+
+# 早停与保存
+patience: 20
+save_period: 10
+project: runs
+name: helmet_yolov8n
+
+# 验证
+val: true
+plots: true
