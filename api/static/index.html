@@ -1,97 +1,22 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8" />
-<title>非机动车头盔检测</title>
-<style>
-  :root { --bg:#f6f7fb; --card:#fff; --line:#e3e6ef; --text:#1c2333; --sub:#6b7280; --acc:#2563eb; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
-         background: var(--bg); color: var(--text); }
-  header { padding: 22px 28px; background: var(--card); border-bottom: 1px solid var(--line); }
-  header h1 { margin:0; font-size: 20px; }
-  header p { margin: 6px 0 0; color: var(--sub); font-size: 13px; }
-  main { max-width: 980px; margin: 24px auto; padding: 0 16px; }
-  .card { background: var(--card); border:1px solid var(--line); border-radius: 12px;
-          padding: 18px; margin-bottom: 18px; }
-  .row { display:flex; gap:14px; flex-wrap: wrap; align-items: center; }
-  input[type=file] { font-size: 14px; }
-  button { background: var(--acc); color:#fff; border:0; border-radius: 8px;
-           padding: 9px 18px; font-size: 14px; cursor: pointer; }
-  button:disabled { opacity:.55; cursor: default; }
-  .grid { display:grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .grid img { width:100%; border-radius: 8px; border:1px solid var(--line); }
-  .tag { display:inline-block; padding: 3px 10px; border-radius: 999px; font-size:12px;
-         margin-right:8px; }
-  .tag.helmet { background:#e7f7ee; color:#0a7a3d; }
-  .tag.no { background:#fdecec; color:#b42318; }
-  .muted { color: var(--sub); font-size: 13px; }
-  pre { background:#0f172a; color:#e2e8f0; padding:12px; border-radius:8px;
-        font-size:12px; overflow:auto; max-height: 240px; }
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>非机动车头盔检测 · 模型应用展示</title>
+  <script>
+    // 首屏在 Vue 挂载前读回字号偏好，避免先小后大的闪烁。
+    try {
+      var scale = Number(localStorage.getItem('helmet.fontScale.v2'))
+      if (scale >= 0.8 && scale <= 1.4) {
+        document.documentElement.style.setProperty('--font-scale', String(scale))
+      }
+    } catch (e) { /* 隐私模式下 localStorage 不可用，用默认字号 */ }
+  </script>
+  <script type="module" crossorigin src="/static/assets/index-BEPXt0UV.js"></script>
+  <link rel="stylesheet" crossorigin href="/static/assets/index-D1HE7VuH.css">
 </head>
 <body>
-<header>
-  <h1>非机动车头盔检测</h1>
-  <p>YOLOv8 迁移学习 · 上传图片检测 helmet / no_helmet</p>
-</header>
-<main>
-  <div class="card">
-    <div class="row">
-      <input id="file" type="file" accept="image/*" />
-      <label class="muted">置信度阈值
-        <input id="conf" type="number" value="0.25" min="0.05" max="0.95" step="0.05" style="width:70px" />
-      </label>
-      <button id="go">开始检测</button>
-      <span id="status" class="muted"></span>
-    </div>
-  </div>
-
-  <div class="card" id="result" style="display:none">
-    <div class="grid">
-      <div><div class="muted" style="margin-bottom:6px">原图</div><img id="src" /></div>
-      <div><div class="muted" style="margin-bottom:6px">检测结果</div><img id="out" /></div>
-    </div>
-    <div style="margin-top:14px" id="counts"></div>
-    <pre id="json"></pre>
-  </div>
-</main>
-<script>
-const $ = (id) => document.getElementById(id);
-const fileInput = $('file'), statusEl = $('status'), resultEl = $('result');
-
-fileInput.addEventListener('change', () => {
-  const f = fileInput.files[0];
-  if (!f) return;
-  $('src').src = URL.createObjectURL(f);
-});
-
-$('go').addEventListener('click', async () => {
-  const f = fileInput.files[0];
-  if (!f) { statusEl.textContent = '请先选择图片'; return; }
-  const conf = $('conf').value || 0.25;
-  const fd = new FormData();
-  fd.append('file', f);
-  $('go').disabled = true;
-  statusEl.textContent = '检测中...';
-  try {
-    const res = await fetch('/detect?conf=' + encodeURIComponent(conf), { method: 'POST', body: fd });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || res.statusText);
-    resultEl.style.display = 'block';
-    $('out').src = 'data:image/jpeg;base64,' + data.image_base64;
-    const keys = Object.keys(data.count);
-    $('counts').innerHTML = keys.length
-      ? keys.map(k => `<span class="tag ${k === 'no_helmet' ? 'no' : 'helmet'}">${k}: ${data.count[k]}</span>`).join('')
-      : '<span class="muted">未检测到目标</span>';
-    $('json').textContent = JSON.stringify(data.detections, null, 2);
-    statusEl.textContent = '完成';
-  } catch (e) {
-    statusEl.textContent = '失败: ' + e.message;
-  } finally {
-    $('go').disabled = false;
-  }
-});
-</script>
+  <div id="app"></div>
 </body>
 </html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>非机动车头盔检测 · 模型应用展示</title>
+  <script>
+    // 首屏在 Vue 挂载前读回字号偏好，避免先小后大的闪烁。
+    try {
+      var scale = Number(localStorage.getItem('helmet.fontScale.v2'))
+      if (scale >= 0.8 && scale <= 1.4) {
+        document.documentElement.style.setProperty('--font-scale', String(scale))
+      }
+    } catch (e) { /* 隐私模式下 localStorage 不可用，用默认字号 */ }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
