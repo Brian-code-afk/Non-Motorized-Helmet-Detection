@@ -11,8 +11,8 @@
 
 用法:
   python data/scripts/prepare_yolo.py \
-      --src D:/helmet_yolo/raw/helmetdataset \
-      --out D:/helmet_yolo/dataset_2cls \
+      --src 你的VOC数据集根目录 \
+      --out 你的输出YOLO数据集目录 \
       --classes 2 --hardlink
 
 类别约定:

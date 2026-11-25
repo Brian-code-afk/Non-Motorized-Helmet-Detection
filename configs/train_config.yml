@@ -1,9 +1,13 @@
 # 训练超参数配置（成员B维护）
 # training/train.py 会读取本文件，命令行参数可覆盖其中同名项
+#
+# ⚠ 这里不要写任何本机绝对路径：
+#   model  预训练起点，只写文件名即可（ultralytics 会自动下载）；本地权重用 HELMET_PRETRAINED 指定
+#   data   留空表示「由环境变量 HELMET_DATA 决定」（见 README 快速开始 / docs/使用说明.md）
 
 # 模型与数据
-model: D:/helmet_yolo/weights/yolov8n.pt   # 预训练权重（COCO 迁移学习起点）
-data: D:/helmet_yolo/dataset_2cls/data.yaml # 数据集配置
+model: yolov8n.pt    # COCO 预训练起点（迁移学习）
+data: null           # null = 读 HELMET_DATA；不要在这里写路径
 
 # 训练规模
 epochs: 80
