@@ -25,6 +25,7 @@ export const STATE_LABELS = Object.freeze({
 
 export const DEFAULT_CONF = 0.25
 export const DEFAULT_IMGSZ = 640
+export const MAX_UPLOAD_BYTES = 10485760
 export const CONF_MIN = 0.05
 export const CONF_MAX = 0.95
 export const IMGSZ_MIN = 320

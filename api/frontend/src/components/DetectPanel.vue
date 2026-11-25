@@ -75,7 +75,7 @@
 
 <script setup>
 import { ref } from 'vue'
-import { CONF_MAX, CONF_MIN, DEFAULT_CONF, DEFAULT_IMGSZ, IMGSZ_MAX, IMGSZ_MIN } from '../lib/contract.js'
+import { CONF_MAX, CONF_MIN, DEFAULT_CONF, DEFAULT_IMGSZ, IMGSZ_MAX, IMGSZ_MIN, MAX_UPLOAD_BYTES } from '../lib/contract.js'
 import { clampNumber } from '../lib/domain.js'
 import UiButton from './ui/UiButton.vue'
 import UiField from './ui/UiField.vue'
@@ -98,7 +98,7 @@ function openPicker() {
 
 function accept(candidate) {
   if (!candidate || !candidate.type?.startsWith('image/')) return
-  if (candidate.size > 10 * 1024 * 1024) return
+  if (candidate.size > MAX_UPLOAD_BYTES) return
   file.value = candidate
 }
 

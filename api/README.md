@@ -31,6 +31,12 @@ cd api/frontend && npm run verify
 
 权重路径可用 `HELMET_WEIGHTS` 覆盖。推理依赖 `ultralytics` 在首次检测时懒加载，未安装时页面与元数据接口仍可用。
 
+## 上传与并发约定
+
+- **单张图片上限 10MB**：前端（`contract.js` 的 `MAX_UPLOAD_BYTES`）与后端（`domain.py` 的同名常量 + `validate_upload_size()`）共用同一契约，`verify:contract` 会锁住两边一致。超限、空文件、无法解码的图片统一返回 400。超过 5 类常量一并校验，当前共 12 项。
+- **推理不占事件循环**：`detect_api` / `detect_legacy` 用 `asyncio.to_thread` 把同步的 `_predict()` 放进线程池。推理期间 `/health`、`/api/model/info` 等轻量端点仍可响应（实测 8.6 秒推理期间 `/health` 采样 199 次、平均 38ms）。
+- **耗时口径**：`latency_ms` 只统计 `model.predict()`，**不含首次模型加载**（约 9 秒）。页面结果卡已标注这一点；"首次检测很慢、后续很快"属正常现象，不是故障。
+
 ## 闸门命令
 
 ```bash
