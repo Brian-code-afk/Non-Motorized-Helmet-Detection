@@ -13,6 +13,9 @@
       <UiStat label="推理耗时" :value="formatLatency(result.latency_ms)" />
       <UiStat label="推算帧率" :value="result.fps ? `${result.fps} fps` : EMPTY_TEXT" />
     </div>
+    <p class="-mt-2 text-xs text-muted">
+      耗时仅统计模型推理，不含首次加载权重（约 10 秒）；首次检测整体更慢，后续会快很多。
+    </p>
 
     <div class="flex flex-wrap items-center gap-2">
       <UiTag v-for="row in result.classes" :key="row.class_name" :tone="row.tone" dot>

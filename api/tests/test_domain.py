@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspa
 
 from api.domain import (  # noqa: E402
     EMPTY_TEXT,
+    MAX_UPLOAD_BYTES,
     class_stats,
     count_by_class,
     evaluate_state,
@@ -19,6 +20,7 @@ from api.domain import (  # noqa: E402
     format_confidence,
     normalize_conf,
     normalize_imgsz,
+    validate_upload_size,
 )
 
 
@@ -59,6 +61,17 @@ def test_state_priority_and_empty():
     assert evaluate_state({}) == "empty"
     assert evaluate_state({"helmet": 3}) == "safe"
     assert evaluate_state({"helmet": 3, "no_helmet": 1}) == "alert"
+
+
+def test_upload_size_accepts_valid_and_rejects_over_limit():
+    assert validate_upload_size(1024) == 1024
+    assert validate_upload_size(MAX_UPLOAD_BYTES) == MAX_UPLOAD_BYTES
+    for bad in (0, -1, MAX_UPLOAD_BYTES + 1, "abc", None):
+        try:
+            validate_upload_size(bad)
+        except ValueError:
+            continue
+        raise AssertionError("非法上传体积未被拒绝: %r" % (bad,))
 
 
 def test_formatters_use_placeholder_for_none():

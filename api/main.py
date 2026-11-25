@@ -17,6 +17,7 @@
 """
 from __future__ import annotations
 
+import asyncio
 import base64
 import logging
 import os
@@ -51,6 +52,7 @@ from api.domain import (  # noqa: E402  —— 路径注入后才能导入
     normalize_conf,
     normalize_imgsz,
     state_label,
+    validate_upload_size,
 )
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -189,8 +191,10 @@ def _predict(raw: bytes, conf: float, imgsz: int) -> dict:
     import cv2
     import numpy as np
 
-    if not raw:
-        raise PredictError("空文件", 400)
+    try:
+        validate_upload_size(len(raw))
+    except ValueError as exc:
+        raise PredictError(str(exc), 400) from exc
     arr = np.frombuffer(raw, np.uint8)
     img = cv2.imdecode(arr, cv2.IMREAD_COLOR)
     if img is None:
@@ -331,7 +335,8 @@ async def detect_api(
         return JSONResponse({"error": str(exc)}, status_code=400)
     raw = await file.read()
     try:
-        out = _predict(raw, conf, imgsz)
+        # 同步 YOLO 推理放进线程池，避免阻塞事件循环——推理期间 /health 等轻量端点仍可响应。
+        out = await asyncio.to_thread(_predict, raw, conf, imgsz)
     except PredictError as exc:
         logger.warning("检测失败: %s", exc.message)
         return JSONResponse({"error": exc.message}, status_code=exc.status)
@@ -378,7 +383,7 @@ async def detect_legacy(
         return JSONResponse({"error": str(exc)}, status_code=400)
     raw = await file.read()
     try:
-        out = _predict(raw, conf, imgsz)
+        out = await asyncio.to_thread(_predict, raw, conf, imgsz)
     except PredictError as exc:
         return JSONResponse({"error": exc.message}, status_code=exc.status)
     return {
