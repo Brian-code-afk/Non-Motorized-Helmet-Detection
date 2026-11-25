@@ -53,9 +53,11 @@ Non-Motorized-Helmet-Detection/  (你的仓库根目录)
 │   ├── predict.py            # 单张图片/视频推理脚本
 │   └── error_analysis.py     # 使用FiftyOne进行错误分析的脚本
 │
-├── api/                      # Web服务（用来演示的界面或接口）
+├── api/                      # Web服务（已实现：FastAPI 后端 + Vue3 演示界面）
 │   ├── main.py               # FastAPI 启动代码
-│   └── static/               # 前端展示页面（可选，如果有余力做个网页上传图片看结果）
+│   ├── domain.py             # 展示口径纯函数（阈值判定/格式化）
+│   ├── static/               # 前端构建产物（由 api/frontend 构建生成，单端口托管）
+│   └── frontend/             # Vue3 + Tailwind 前端源码（npm run dev / npm run verify）
 │
 ├── models/                   # 存放训练好的模型权重
 │   └── best.pt               # 训练出的最优权重（文件较大，建议在.gitignore中忽略，或使用Git LFS）
@@ -70,4 +72,55 @@ Non-Motorized-Helmet-Detection/  (你的仓库根目录)
     ├── report.md             # 最终交作业的报告草稿
     └── images/               # 报告里要用的图表（如混淆矩阵、PR曲线、预测效果图）
 ```
+
+## 🚀 快速开始
+
+```bash
+# 1. 安装依赖
+pip install -r requirements.txt
+
+# 2. 数据预处理（VOC → YOLO），生成数据集 data.yaml
+python data/scripts/prepare_yolo.py --src <原始数据目录> --out <输出目录> --classes 2
+
+# 3. 训练（冒烟示例；正式训练改 configs/train_config.yml）
+python training/train.py --epochs 3 --imgsz 320 --name smoke
+
+# 4. 验证（结果写 runs/val_metrics.json，含 seed/imgsz/epochs 元信息）
+python training/val.py --split test
+
+# 5. 推理
+python inference/predict.py --source <图片或目录> --out runs/predict
+
+# 6. 启动 Web 演示（单端口托管 API 与 Vue3 前端）
+python -m uvicorn api.main:app --host 0.0.0.0 --port 8000
+```
+
+环境变量（换机器/换权重不用改代码）：
+
+| 变量 | 作用 | 默认 |
+|---|---|---|
+| `HELMET_WEIGHTS` | 推理权重路径 | `models/helmet_best.pt` |
+| `PORT` | 服务端口 | `8000` |
+
+前端开发与构建（详见 `api/README.md`）：
+
+```bash
+cd api/frontend && npm install
+npm run dev       # 开发态，独立端口，/api 代理到后端
+npm run verify    # 构建 + 契约/样式闸门校验，产物输出到 api/static/
+```
+
+## 🔌 API 接口一览
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/health` | 健康探活（不加载模型） |
+| GET | `/` | Vue3 演示页面（单端口托管） |
+| GET | `/api/model/info` | 模型元信息（权重、加载状态） |
+| GET | `/api/model/classes` | 类别列表 |
+| POST | `/api/detect` | 上传图片检测（推荐，含耗时/历史统计） |
+| GET | `/api/detect/history` | 最近检测记录 |
+| POST | `/detect` | 旧版检测接口（兼容已有调用方） |
+
+> 上传单张图片上限 10MB；首次检测含模型加载约 9 秒，属正常现象。详细约束见 `api/README.md`。
 

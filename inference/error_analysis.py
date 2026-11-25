@@ -86,10 +86,13 @@ def main():
         sample["predictions"] = fo.Detections(detections=dets)
         sample.save()
 
-    dataset.evaluate_detections("predictions", gt_field="ground_truth", eval_key="eval",
-                               compute_mAP=True)
-    print("mAP: %.4f" % dataset.evaluate_detections("predictions", gt_field="ground_truth",
-                                                    eval_key="eval2", compute_mAP=True).mAP())
+    # 只评估一次；eval_key 统一用 "eval"，评估后 FiftyOne 会生成 eval_tp/eval_fp/eval_fn 字段，
+    # 供下方 sort_by("eval_fp", ...) 筛选误检样本使用。
+    # 注意口径差异：FiftyOne 的 mAP 默认在 IoU=0.50:0.95（步长0.05）上求平均，与
+    # training/val.py 报告的 mAP50 数值不同、但量级应一致；对不上时先核对 IoU 口径。
+    eval_res = dataset.evaluate_detections(
+        "predictions", gt_field="ground_truth", eval_key="eval", compute_mAP=True)
+    print("mAP(IoU 0.50:0.95): %.4f" % eval_res.mAP())
 
     view = dataset.sort_by("eval_fp", reverse=True).limit(50)
     print("误检最多的样本已生成视图（eval_fp 降序前 50）")

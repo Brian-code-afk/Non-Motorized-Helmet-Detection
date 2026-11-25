@@ -11,6 +11,7 @@ imgsz: 640
 batch: 16
 device: cpu          # 有 GPU 改成 0
 workers: 4
+seed: 42             # 固定随机种子，保证实验可复现（P1-5）
 
 # 优化
 optimizer: auto
