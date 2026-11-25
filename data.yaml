@@ -1,7 +1,28 @@
-# YOLOv8 数据集配置（成员A维护）
-# 由 data/scripts/prepare_yolo.py 生成，实际数据不随仓库上传（见 .gitignore）
+# YOLOv8 数据集配置【模板】（成员A维护）
+# [[TEMPLATE]] 本文件尚未配置路径，只提供结构与类别说明，不能直接用于训练。
+#
+# 为什么不写真实路径：
+#   数据集与标签不进仓库（见 .gitignore），每个人的数据放在不同盘符（C:/D:/U盘），
+#   仓库里一旦写死绝对路径，换一台机器就找不到数据。
+#
+# 正确的用法（三步）：
+#   1) 预处理：把 VOC 原始数据转成 YOLO 目录，脚本会在 --out 指向的目录里
+#      自动生成一份 data.yaml（path 为本机绝对路径），该文件不入库。
+#         python data/scripts/prepare_yolo.py \
+#             --src <VOC数据集根目录> \
+#             --out <YOLO数据集目录> \
+#             --classes 2 --hardlink
+#   2) 指过去（环境变量方式，所有脚本都会读）：
+#         PowerShell:  $env:HELMET_DATA = "<YOLO数据集目录>\data.yaml"
+#         bash:        export HELMET_DATA="<YOLO数据集目录>/data.yaml"
+#   3) 照常训练/验证/推理，脚本的 --data 默认值就是 HELMET_DATA。
+#
+# 三个 split 的相对目录结构（相对下面的 path）：
+#   <path>/images/train  <path>/labels/train
+#   <path>/images/valid  <path>/labels/valid
+#   <path>/images/test   <path>/labels/test
 
-path: D:/helmet_yolo/dataset_2cls   # 数据集根目录（含 images/ 与 labels/）
+path: <DATASET_ROOT>     # 占位符：由 prepare_yolo.py 生成的 data.yaml 写入本机真实路径
 train: images/train
 val: images/valid
 test: images/test

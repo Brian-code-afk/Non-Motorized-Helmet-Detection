@@ -2,11 +2,12 @@
 """推理预测脚本（成员C）
 
 用法:
+  # 前置：权重放 models/helmet_best.pt，或用环境变量 HELMET_WEIGHTS 指定
   # 单张图片
   python inference/predict.py --source demo.jpg
 
   # 整个文件夹
-  python inference/predict.py --source D:/pics --conf 0.35
+  python inference/predict.py --source <图片目录> --conf 0.35
 
   # 视频
   python inference/predict.py --source road.mp4 --save-video
@@ -21,12 +22,18 @@ import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+
+from configs import paths  # noqa: E402  —— 注入 ROOT 后才能导入
+
 IMG_EXTS = (".jpg", ".jpeg", ".png", ".bmp", ".webp")
 
 
 def main():
     ap = argparse.ArgumentParser(description="YOLOv8 头盔检测推理")
-    ap.add_argument("--weights", default=os.path.join(ROOT, "models", "helmet_best.pt"))
+    ap.add_argument("--weights", default=None,
+                    help="为空则读 HELMET_WEIGHTS，再回退 models/helmet_best.pt")
     ap.add_argument("--source", required=True, help="图片/文件夹/视频路径")
     ap.add_argument("--out", default=os.path.join(ROOT, "runs", "predict"))
     ap.add_argument("--conf", type=float, default=0.25)
@@ -38,14 +45,16 @@ def main():
     ap.add_argument("--save-json", action="store_true", help="保存检测明细 JSON")
     args = ap.parse_args()
 
-    if not os.path.exists(args.weights):
-        sys.exit("找不到权重文件: %s" % args.weights)
+    try:
+        weights = paths.weights(args.weights)
+    except RuntimeError as exc:
+        sys.exit(str(exc))
     if not os.path.exists(args.source):
         sys.exit("找不到输入: %s" % args.source)
 
     from ultralytics import YOLO
 
-    model = YOLO(args.weights)
+    model = YOLO(weights)
     names = model.names
     keep_ids = None
     if args.only:

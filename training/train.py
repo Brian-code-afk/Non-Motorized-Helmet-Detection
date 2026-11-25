@@ -2,7 +2,7 @@
 """YOLOv8 训练脚本（成员B）
 
 用法:
-  # 用 configs/train_config.yml 的默认配置训练
+  # 前置：把 HELMET_DATA 指向预处理生成的 data.yaml（见 README 快速开始）
   python training/train.py
 
   # 快速冒烟测试（小数据、少轮次）
@@ -10,6 +10,10 @@
 
   # 命令行覆盖任意配置项
   python training/train.py --model yolov8s.pt --epochs 100 --device 0
+
+路径规则（详见 configs/paths.py）:
+  --model  为空时读 HELMET_PRETRAINED，再回退 yolov8n.pt（自动下载）
+  --data   为空时读 HELMET_DATA；两者都没有会直接报错并提示先跑预处理
 """
 import argparse
 import os
@@ -19,6 +23,11 @@ import sys
 import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+
+from configs import paths  # noqa: E402  —— 注入 ROOT 后才能导入
+
 DEFAULT_CFG = os.path.join(ROOT, "configs", "train_config.yml")
 MODELS_DIR = os.path.join(ROOT, "models")
 
@@ -31,8 +40,8 @@ def load_config(path):
 def main():
     ap = argparse.ArgumentParser(description="YOLOv8 头盔检测训练")
     ap.add_argument("--config", default=DEFAULT_CFG)
-    ap.add_argument("--model", default=None)
-    ap.add_argument("--data", default=None)
+    ap.add_argument("--model", default=None, help="预训练权重；只写文件名会自动下载")
+    ap.add_argument("--data", default=None, help="data.yaml 路径；为空则读 HELMET_DATA")
     ap.add_argument("--epochs", type=int, default=None)
     ap.add_argument("--imgsz", type=int, default=None)
     ap.add_argument("--batch", type=int, default=None)
@@ -49,11 +58,11 @@ def main():
         if val is not None:
             cfg[key] = val
 
-    model_path = cfg.get("model", "yolov8n.pt")
-    if not os.path.exists(model_path):
-        sys.exit("找不到预训练权重: %s" % model_path)
-    if not os.path.exists(cfg["data"]):
-        sys.exit("找不到数据集配置: %s" % cfg["data"])
+    try:
+        model_path = paths.pretrained_model(cfg.get("model"))
+        data_path = paths.data_yaml(cfg.get("data"))
+    except RuntimeError as exc:
+        sys.exit(str(exc))
 
     try:
         from ultralytics import YOLO
@@ -61,13 +70,13 @@ def main():
         sys.exit("缺少 ultralytics，请先 pip install ultralytics")
 
     print("[train] model=%s" % model_path)
-    print("[train] data=%s" % cfg["data"])
+    print("[train] data=%s" % data_path)
     print("[train] epochs=%s imgsz=%s batch=%s device=%s" %
           (cfg.get("epochs"), cfg.get("imgsz"), cfg.get("batch"), cfg.get("device")))
 
     model = YOLO(model_path)
     results = model.train(
-        data=cfg["data"],
+        data=data_path,
         epochs=cfg.get("epochs", 80),
         imgsz=cfg.get("imgsz", 640),
         batch=cfg.get("batch", 16),
