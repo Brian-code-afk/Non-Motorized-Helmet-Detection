@@ -41,6 +41,7 @@ const pairs = [
   ['NO_DETECTION_TEXT', pyString('NO_DETECTION_TEXT'), front.NO_DETECTION_TEXT],
   ['DEFAULT_CONF', pyNumber('DEFAULT_CONF'), front.DEFAULT_CONF],
   ['DEFAULT_IMGSZ', pyNumber('DEFAULT_IMGSZ'), front.DEFAULT_IMGSZ],
+  ['MAX_UPLOAD_BYTES', pyNumber('MAX_UPLOAD_BYTES'), front.MAX_UPLOAD_BYTES],
   ['CONF_MIN', pyNumber('CONF_MIN'), front.CONF_MIN],
   ['CONF_MAX', pyNumber('CONF_MAX'), front.CONF_MAX],
   ['IMGSZ_MIN', pyNumber('IMGSZ_MIN'), front.IMGSZ_MIN],

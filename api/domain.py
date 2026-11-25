@@ -23,11 +23,25 @@ STATE_LABELS = {
 }
 DEFAULT_CONF = 0.25
 DEFAULT_IMGSZ = 640
+MAX_UPLOAD_BYTES = 10485760  # 10MB，与前端 contract.js 逐字对应
 
 CONF_MIN = 0.05
 CONF_MAX = 0.95
 IMGSZ_MIN = 320
 IMGSZ_MAX = 1280
+
+
+def validate_upload_size(size: Any) -> int:
+    """校验上传体积；空文件或超过 10MB 直接拒绝，非法值不静默放过。"""
+    try:
+        value = int(size)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("无法读取上传文件大小") from exc
+    if value <= 0:
+        raise ValueError("空文件")
+    if value > MAX_UPLOAD_BYTES:
+        raise ValueError("图片不能超过 10MB")
+    return value
 
 
 def normalize_conf(value: Any) -> float:

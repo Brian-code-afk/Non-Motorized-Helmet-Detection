@@ -10,11 +10,15 @@
 路径规则（详见 configs/paths.py）:
   --weights 为空时读 HELMET_WEIGHTS，再回退 models/helmet_best.pt
   --data    为空时读 HELMET_DATA
+
+写出的 runs/val_metrics.json 附带 seed/imgsz/epochs 等元信息（P1-5），
+保证每个指标能追溯到具体训练配置。
 """
 import argparse
 import json
 import os
 import sys
+from datetime import datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
@@ -23,6 +27,18 @@ if ROOT not in sys.path:
 from configs import paths  # noqa: E402  —— 注入 ROOT 后才能导入
 
 IMG_EXTS = (".jpg", ".jpeg", ".png", ".bmp", ".webp")
+
+DEFAULT_CFG = os.path.join(ROOT, "configs", "train_config.yml")
+
+
+def load_train_config(path=DEFAULT_CFG):
+    """读取训练配置，为 seed/epochs/imgsz 等元信息提供默认值。"""
+    try:
+        import yaml
+        with open(path, "r", encoding="utf-8") as f:
+            return yaml.safe_load(f) or {}
+    except Exception:
+        return {}
 
 
 def count_split_images(data_path, split):
@@ -47,6 +63,8 @@ def main():
     ap.add_argument("--conf", type=float, default=0.001)
     ap.add_argument("--iou", type=float, default=0.6)
     ap.add_argument("--out", default=os.path.join(ROOT, "runs", "val_metrics.json"))
+    ap.add_argument("--seed", type=int, default=None, help="留空则读 configs/train_config.yml")
+    ap.add_argument("--epochs", type=int, default=None, help="训练该权重用的轮数，留空则读配置")
     args = ap.parse_args()
 
     try:
@@ -54,6 +72,8 @@ def main():
         data_path = paths.data_yaml(args.data)
     except RuntimeError as exc:
         sys.exit(str(exc))
+
+    tcfg = load_train_config()
 
     from ultralytics import YOLO
 
@@ -81,11 +101,21 @@ def main():
 
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     payload = {
+        "generated_at": datetime.now().isoformat(timespec="seconds"),
         "weights": weights,
         # 只记录文件名，避免把某台机器的绝对路径写进指标文件
         "data_yaml": os.path.basename(data_path),
         "split": args.split,
         "images": n_img,
+        # 元信息：训练时的种子/轮数/分辨率，用于复现与追溯（P1-5）
+        "meta": {
+            "seed": args.seed if args.seed is not None else tcfg.get("seed", 42),
+            "epochs": args.epochs if args.epochs is not None else tcfg.get("epochs"),
+            "imgsz": args.imgsz,
+            "conf": args.conf,
+            "iou": args.iou,
+            "device": args.device,
+        },
         "classes": {str(k): {
             "precision": float(metrics.box.p[i]),
             "recall": float(metrics.box.r[i]),

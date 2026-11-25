@@ -54,15 +54,17 @@ Non-Motorized-Helmet-Detection/  (你的仓库根目录)
 │   ├── predict.py            # 图片/文件夹/视频推理
 │   └── error_analysis.py     # FiftyOne 错误分析（误检/漏检筛选）
 │
+├── api/                      # Web服务（已实现：FastAPI 后端 + Vue3 演示界面）
+│   ├── main.py               # FastAPI 启动代码（权重懒加载，HELMET_WEIGHTS 可换模型）
+│   ├── domain.py             # 展示口径纯函数（阈值判定/格式化）
+│   ├── static/               # 前端构建产物（由 api/frontend 构建生成，单端口托管）
+│   └── frontend/             # Vue3 + Tailwind 前端源码（npm run dev / npm run verify）
+│
 ├── tools/
 │   ├── check_dataset.py      # 图片与标注配对自检
 │   ├── build_from_labels.py  # 按已有 labels 重建标准 YOLO 数据集
 │   └── analyze_dataset.py    # 类别分布/框尺度统计，生成报告第 4 章配图
 │
-├── api/
-│   ├── main.py               # FastAPI 启动代码（权重懒加载，HELMET_WEIGHTS 可换模型）
-│   ├── static/               # Vue3 构建产物（同源托管演示页）
-│   └── frontend/             # Vue3 源码
 │
 ├── models/                   # 权重目录（.gitignore 忽略）
 │   └── helmet_best.pt        # train.py 自动归档的 best.pt（不入库）
@@ -123,3 +125,32 @@ python inference/predict.py --source <测试图片目录> --conf 0.25 --imgsz 64
 - 提升主要来自 640px 分辨率与更多训练轮次；本机标注只有 362 张，
   **团队全量 4950 张的最终训练仍待执行**，命令见 `docs/training_gpu.md`。
 - 详细对比与配图见 [`docs/report.md`](docs/report.md) 第 6 章，指标原始文件在 `runs/val_metrics.json`。
+## 🌐 Web 演示（FastAPI + Vue3，单端口托管）
+
+```bash
+# 启动 Web 演示：单端口同时托管 API 与 Vue3 前端（端口可用环境变量 PORT 改）
+python -m uvicorn api.main:app --host 0.0.0.0 --port 8000
+```
+
+前端开发与构建（详见 [`api/README.md`](api/README.md)）：
+
+```bash
+cd api/frontend && npm install
+npm run dev       # 开发态，独立端口，/api 代理到后端
+npm run verify    # 构建 + 契约/样式闸门校验，产物输出到 api/static/
+```
+
+## 🔌 API 接口一览
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/health` | 健康探活（不加载模型） |
+| GET | `/` | Vue3 演示页面（单端口托管） |
+| GET | `/api/model/info` | 模型元信息（权重、加载状态） |
+| GET | `/api/model/classes` | 类别列表 |
+| POST | `/api/detect` | 上传图片检测（推荐，含耗时/历史统计） |
+| GET | `/api/detect/history` | 最近检测记录 |
+| POST | `/detect` | 旧版检测接口（兼容已有调用方） |
+
+> Web 服务端口可用环境变量 `PORT` 覆盖（默认 `8000`）。
+> 上传单张图片上限 10MB；首次检测含模型加载约 9 秒，属正常现象。详细约束见 `api/README.md`。

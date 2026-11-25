@@ -47,13 +47,14 @@ def main():
     ap.add_argument("--batch", type=int, default=None)
     ap.add_argument("--device", default=None)
     ap.add_argument("--workers", type=int, default=None)
+    ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--name", default=None)
     ap.add_argument("--project", default=None)
     ap.add_argument("--resume", action="store_true")
     args = ap.parse_args()
 
     cfg = load_config(args.config)
-    for key in ("model", "data", "epochs", "imgsz", "batch", "device", "workers", "name", "project"):
+    for key in ("model", "data", "epochs", "imgsz", "batch", "device", "workers", "seed", "name", "project"):
         val = getattr(args, key)
         if val is not None:
             cfg[key] = val
@@ -82,6 +83,8 @@ def main():
         batch=cfg.get("batch", 16),
         device=cfg.get("device", "cpu"),
         workers=cfg.get("workers", 4),
+        seed=cfg.get("seed", 42),          # 固定种子保证可复现（P1-5）
+        deterministic=True,
         optimizer=cfg.get("optimizer", "auto"),
         lr0=cfg.get("lr0", 0.01),
         lrf=cfg.get("lrf", 0.01),
