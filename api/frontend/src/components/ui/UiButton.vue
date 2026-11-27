@@ -1,9 +1,12 @@
 <template>
   <button
-    class="inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:cursor-not-allowed disabled:opacity-60"
-    :class="[size === 'sm' ? 'px-3 py-1.5 text-sm' : 'px-5 py-2.5 text-base', variant === 'primary'
-      ? 'bg-brand text-white shadow-sm hover:bg-brand-strong hover:shadow-md active:scale-[0.98]'
-      : 'border border-line bg-panel text-ink hover:border-brand/40 hover:bg-brand-soft']"
+    class="inline-flex items-center justify-center gap-2 rounded-field font-sans font-semibold tracking-wide transition-colors duration-150 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-signal-line disabled:cursor-not-allowed disabled:opacity-45"
+    :class="[
+      size === 'sm' ? 'px-3 py-1.5 text-xs' : 'px-5 py-2.5 text-sm',
+      variant === 'primary'
+        ? 'bg-signal text-canvas hover:bg-brand-strong active:bg-signal'
+        : 'border border-line-strong bg-transparent text-ink hover:border-signal-line hover:text-ink-strong'
+    ]"
     type="button"
     :disabled="disabled || loading"
     @click="$emit('click', $event)"

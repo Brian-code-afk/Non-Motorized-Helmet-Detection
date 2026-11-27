@@ -1,6 +1,6 @@
 <template>
-  <label class="inline-flex items-center gap-2 text-sm text-muted">
-    <span>{{ label }}</span>
+  <label class="inline-flex items-center gap-2.5 text-xs text-muted">
+    <span class="font-mono uppercase tracking-widest">{{ label }}</span>
     <slot />
   </label>
 </template>

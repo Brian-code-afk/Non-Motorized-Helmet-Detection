@@ -1,7 +1,7 @@
 <template>
-  <div class="rounded-xl border border-line/60 bg-slate-50/80 px-4 py-3">
-    <span class="text-xs text-muted">{{ label }}</span>
-    <strong class="mt-1 block text-xl font-bold tracking-tight text-ink"><slot>{{ value }}</slot></strong>
+  <div class="min-w-0 border-b border-line py-3 last:border-b-0">
+    <span class="block text-xs text-muted">{{ label }}</span>
+    <strong class="mono mt-1 block text-lg font-semibold leading-tight text-ink-strong"><slot>{{ value }}</slot></strong>
     <span v-if="hint" class="mt-0.5 block text-xs text-muted">{{ hint }}</span>
   </div>
 </template>
