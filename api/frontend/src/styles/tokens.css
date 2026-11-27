@@ -1,58 +1,74 @@
 @import "tailwindcss";
 
-/* 设计令牌：Tailwind @theme 是唯一事实来源，业务模板只用生成的工具类。
-   主色为低饱和紫蓝（非默认亮蓝），背景为偏蓝灰 slate 系。 */
+/* 设计令牌：Tailwind @theme 是唯一事实来源；业务模板只用生成的工具类。
+   主题：暗色值守台（B 方向）。细节见 ../DESIGN.md。 */
 @theme {
-  /* 主色与语义色 */
-  --color-brand: #4f46e5;
-  --color-brand-strong: #4338ca;
-  --color-brand-soft: #eef2ff;
-  --color-ink: #1e293b;
-  --color-muted: #64748b;
-  --color-line: #e2e8f0;
-  --color-canvas: #f8fafc;
-  --color-panel: #ffffff;
-  --color-ok: #059669;
-  --color-ok-soft: #d1fae5;
-  --color-alert: #dc2626;
-  --color-alert-soft: #fee2e2;
+  /* 表面：绿味深色，绝不纯黑；分层靠边框与色差，不靠阴影 */
+  --color-canvas: #0f1416;
+  --color-panel: #151e20;
+  --color-raised: #1b2628;
+  --color-line: #263235;
+  --color-line-strong: #33443f;
+
+  /* 文字：暗底正文 .88、次要 .64（中文暗底 ≥7:1） */
+  --color-ink: rgba(255, 255, 255, 0.88);
+  --color-muted: rgba(255, 255, 255, 0.64);
+  --color-dim: rgba(255, 255, 255, 0.42);
+
+  /* 语义色：正常青绿 / 告警琥珀 / 故障玫红，三者严格区分 */
+  --color-signal: #2dd4a7;
+  --color-signal-soft: rgba(45, 212, 167, 0.12);
+  --color-signal-line: rgba(45, 212, 167, 0.34);
+  --color-alert: #fbbf24;
+  --color-alert-soft: rgba(251, 191, 36, 0.12);
+  --color-alert-line: rgba(251, 191, 36, 0.36);
+  --color-fault: #fb7185;
+  --color-fault-soft: rgba(251, 113, 133, 0.12);
+
+  /* 兼容别名：语义角色名保持，值指向新主题 */
+  --color-brand: #2dd4a7;
+  --color-brand-strong: #5eead4;
+  --color-brand-soft: rgba(45, 212, 167, 0.12);
+  --color-ink-strong: #f3faf8;
+  --color-ok: #2dd4a7;
+  --color-ok-soft: rgba(45, 212, 167, 0.12);
+  --color-danger: #fb7185;
+  --color-danger-soft: rgba(251, 113, 133, 0.12);
+  --color-neutral: #8fa3a3;
+  --color-neutral-soft: #1b2628;
+
+  /* 字体：中文系统栈零下载；数字与技术标签用等宽 */
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --font-mono: "SFMono-Regular", "JetBrains Mono", "Roboto Mono", Consolas, "Liberation Mono", monospace;
 
   /* 字号随 --font-scale 全站缩放 */
-  --text-xs: calc(12px * var(--font-scale));
-  --text-sm: calc(13px * var(--font-scale));
-  --text-base: calc(14px * var(--font-scale));
-  --text-lg: calc(18px * var(--font-scale));
-  --text-xl: calc(22px * var(--font-scale));
-  --text-2xl: calc(28px * var(--font-scale));
+  --text-xs: calc(13px * var(--font-scale));
+  --text-sm: calc(14px * var(--font-scale));
+  --text-base: calc(15px * var(--font-scale));
+  --text-lg: calc(19px * var(--font-scale));
+  --text-xl: calc(24px * var(--font-scale));
+  --text-2xl: calc(32px * var(--font-scale));
+  --text-3xl: calc(44px * var(--font-scale));
 
-  /* 卡片阴影与圆角 */
-  --radius-card: 16px;
-  --shadow-card: 0 4px 6px -1px rgb(15 23 42 / 0.06), 0 2px 4px -2px rgb(15 23 42 / 0.06);
-}
+  --radius-field: 4px;
+  --radius-card: 8px;
+  --radius-pill: 999px;
 
-:root {
-  --font-scale: 1;
-}
-
-/* 旧变量别名：让尚未迁移的样式不因改名而失效，颜色本身只在上游定义一次。 */
-:root {
-  --color-bg: var(--color-canvas);
-  --color-surface: var(--color-panel);
-  --color-text: var(--color-ink);
-  --color-border: var(--color-line);
-  --color-success: var(--color-ok);
-  --color-success-bg: var(--color-ok-soft);
-  --color-danger: var(--color-alert);
-  --color-danger-bg: var(--color-alert-soft);
-  --color-neutral-bg: var(--color-brand-soft);
+  --shadow-card: none;
+  --shadow-pop: 0 18px 48px rgba(0, 0, 0, 0.4);
   --space-1: 6px;
   --space-2: 10px;
   --space-3: 14px;
   --space-4: 18px;
   --space-5: 24px;
-  --radius-sm: 8px;
-  --radius-md: var(--radius-card);
-  --radius-pill: 999px;
 }
 
-/* 未引入 Element Plus；若引入，映射层须用 :root:root 双写选择器压过组件库默认主题。 */
+:root {
+  --font-scale: 1;
+  color-scheme: dark;
+}
+
+::selection {
+  background: var(--color-signal-line);
+  color: var(--color-ink-strong);
+}
