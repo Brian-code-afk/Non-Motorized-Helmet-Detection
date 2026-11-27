@@ -169,7 +169,7 @@ def get_model():
 
 
 def _model_names() -> list[str]:
-    """未加载时也给出类别清单——来自 domain 常量，与 data.yaml 的 2 类一致。"""
+    """未加载时也给出类别清单——来自 domain 常量；加载后以模型自身的 names 为准。"""
     if _model is not None:
         names = getattr(_model, "names", None)
         if isinstance(names, dict) and names:

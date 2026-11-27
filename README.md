@@ -7,7 +7,7 @@
 ## 📌 项目核心特性
 - **任务**：检测非机动车驾驶员是否佩戴头盔（2 分类：`helmet` / `no_helmet`）。
 - **方法**：基于 COCO 预训练的 YOLOv8 模型进行迁移学习（Transfer Learning）。
-- **技术栈**：Python, PyTorch, Ultralytics YOLOv8, FiftyOne, FastAPI, OpenCV。
+- **技术栈**：Python, PyTorch, Ultralytics YOLOv8, FiftyOne, FastAPI, OpenCV；前端 Vue3 + Vite + Tailwind CSS v4。
 
 ## 📂 项目目录结构
 
@@ -58,7 +58,9 @@ Non-Motorized-Helmet-Detection/  (你的仓库根目录)
 │   ├── main.py               # FastAPI 启动代码（权重懒加载，HELMET_WEIGHTS 可换模型）
 │   ├── domain.py             # 展示口径纯函数（阈值判定/格式化）
 │   ├── static/               # 前端构建产物（由 api/frontend 构建生成，单端口托管）
-│   └── frontend/             # Vue3 + Tailwind 前端源码（npm run dev / npm run verify）
+│   └── frontend/             # Vue3 + Vite + Tailwind v4 前端源码
+│       ├── DESIGN.md         # 设计锚：暗色值守台方向的配色/字体/布局唯一事实来源
+│       └── ...               # npm run dev / npm run verify（构建闸门）
 │
 ├── tools/
 │   ├── check_dataset.py      # 图片与标注配对自检
@@ -76,9 +78,10 @@ Non-Motorized-Helmet-Detection/  (你的仓库根目录)
 │   └── test_api.py           # API 接口测试
 │
 └── docs/
-    ├── report.md             # 最终报告（8 章骨架，第 4/5/6/8 章已填实测数据）
+    ├── report.md             # 最终报告（8 章，第 4/5/6 章已填实测数据，7/8 章含待补项）
     ├── 使用说明.md            # 快速开始 / 换机器 6 步自检清单
     ├── training_gpu.md       # 无独显时用 Colab / Kaggle 跑正式训练
+    ├── 问题与解决方案清单.md  # 待办分派与验收标准（P0/P1 已交付，P2 已完成）
     ├── 分工方案.md            # 章节与模块分工
     └── images/               # 报告配图（混淆矩阵、PR 曲线、预测效果图等，均已生成）
 ```
@@ -125,7 +128,11 @@ python inference/predict.py --source <测试图片目录> --conf 0.25 --imgsz 64
 - 提升主要来自 640px 分辨率与更多训练轮次；本机标注只有 362 张，
   **团队全量 4950 张的最终训练仍待执行**，命令见 `docs/training_gpu.md`。
 - 详细对比与配图见 [`docs/report.md`](docs/report.md) 第 6 章，指标原始文件在 `runs/val_metrics.json`。
+
 ## 🌐 Web 演示（FastAPI + Vue3，单端口托管）
+
+界面为**暗色值守台**方向（2026-11-27 定稿）：深色画布 + 青绿（正常）/ 琥珀（未佩戴）双色状态灯，
+大图视口配 272px 窄状态栏，数字与标签走等宽字体。设计约束见 [`api/frontend/DESIGN.md`](api/frontend/DESIGN.md)。
 
 ```bash
 # 启动 Web 演示：单端口同时托管 API 与 Vue3 前端（端口可用环境变量 PORT 改）
@@ -137,8 +144,11 @@ python -m uvicorn api.main:app --host 0.0.0.0 --port 8000
 ```bash
 cd api/frontend && npm install
 npm run dev       # 开发态，独立端口，/api 代理到后端
-npm run verify    # 构建 + 契约/样式闸门校验，产物输出到 api/static/
+npm run verify    # 构建 + 契约/令牌/组件闸门校验，产物输出到 api/static/
 ```
+
+> `api/static/` 里的 JS/CSS 是构建产物，需随源码一起提交；线上不跑 `npm`。
+> `api/frontend/node_modules/` 已忽略，靠 `package-lock.json` 还原。
 
 ## 🔌 API 接口一览
 
@@ -153,4 +163,13 @@ npm run verify    # 构建 + 契约/样式闸门校验，产物输出到 api/sta
 | POST | `/detect` | 旧版检测接口（兼容已有调用方） |
 
 > Web 服务端口可用环境变量 `PORT` 覆盖（默认 `8000`）。
-> 上传单张图片上限 10MB；首次检测含模型加载约 9 秒，属正常现象。详细约束见 `api/README.md`。
+> 上传单张图片上限 10MB，超限/空文件/无法解码统一返回 400；推理放进线程池，检测期间探活接口仍可响应。
+> 首次点击会加载权重（约 9 秒），但接口返回的 `latency_ms` **只统计 `model.predict()`，不含加载时间**——
+> 详情见 [`api/README.md`](api/README.md) 的「上传与并发约定」。
+
+## ✅ 验证状态
+
+- **接口测试**：`pytest tests/ api/tests/ -q` → 11 passed（`api/tests/test_domain.py` 7 项展示口径单测 + `tests/test_api.py` 4 项接口用例）。
+- **前端闸门**：`cd api/frontend && npm run verify` → 令牌 / 组件收敛层 / 12 项前后端契约校验 + Vite 构建全绿。
+- **后端闸门**（`general-fast-vue` 技能提供）：挂载顺序、比例列、追加写、无裸 `print`、可移植性五项全绿。
+- **端到端**：真实模型 `helmet_best.pt` 加载与 `/api/detect` 推理已实测通过；桌面与窄屏页面截图复核无布局错乱。

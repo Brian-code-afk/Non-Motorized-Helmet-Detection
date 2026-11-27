@@ -4,12 +4,14 @@
  */
 export const CLASS_LABELS = Object.freeze({
   helmet: '佩戴头盔',
-  no_helmet: '未佩戴头盔'
+  no_helmet: '未佩戴头盔',
+  two_wheeler: '非机动车'
 })
 
 export const CLASS_TONES = Object.freeze({
   helmet: 'success',
-  no_helmet: 'danger'
+  no_helmet: 'danger',
+  two_wheeler: 'neutral'
 })
 
 export const EMPTY_TEXT = '--'

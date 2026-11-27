@@ -6,8 +6,11 @@
   _Avoid_：不叫"坐标点"；不与归一化的 `xywhn` 混用。
 - **置信度 (confidence)**：模型对某个检测属于该类别的把握，取值 0~1。
   _Avoid_：不叫"准确率"；准确率/Recall/mAP 是评测指标，不是单次检测的置信度。
-- **类别 (class)**：`helmet`（佩戴）与 `no_helmet`（未佩戴），YOLO 类别 id 为 0 与 1。
+- **类别 (class)**：当前权重为 3 类——`helmet`（佩戴，id 0）、`no_helmet`（未佩戴，id 1）、
+  `two_wheeler`（非机动车，id 2）。前两类决定佩戴状态判定；`two_wheeler` 是辅助检测类，
+  只在类别统计里显示，不参与 `safe/alert/empty` 判定。
   _Avoid_：展示时不写 `without_helmet` 或"无帽"；源数据别名只在预处理映射表里出现。
+  不把 `two_wheeler` 当成"未佩戴"或"佩戴"的证据。
 - **推理尺寸 (imgsz)**：送入 YOLO 的正方形边长，默认 640。
   _Avoid_：不省略显式传参；权重里记录的训练分辨率会被当默认值，直接用会掉召回。
 - **标注图 (annotated image)**：画了检测框的 JPEG，以 base64 返回给前端显示。
