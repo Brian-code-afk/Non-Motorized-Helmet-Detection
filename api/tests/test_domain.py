@@ -63,6 +63,21 @@ def test_state_priority_and_empty():
     assert evaluate_state({"helmet": 3, "no_helmet": 1}) == "alert"
 
 
+def test_two_wheeler_is_auxiliary_only():
+    """third class 只在统计里显示，不参与头盔佩戴判定。"""
+    from api.domain import CLASS_LABELS, CLASS_TONES
+
+    assert CLASS_LABELS["two_wheeler"] == "非机动车"
+    assert CLASS_TONES["two_wheeler"] == "neutral"
+    assert evaluate_state({"two_wheeler": 2}) == "empty"
+    assert evaluate_state({"two_wheeler": 2, "helmet": 1}) == "safe"
+    assert evaluate_state({"two_wheeler": 2, "no_helmet": 1}) == "alert"
+    rows = class_stats({"two_wheeler": 2}, ["helmet", "no_helmet", "two_wheeler"])
+    assert rows[-1]["label"] == "非机动车"
+    assert rows[-1]["tone"] == "neutral"
+    assert rows[-1]["count"] == 2
+
+
 def test_upload_size_accepts_valid_and_rejects_over_limit():
     assert validate_upload_size(1024) == 1024
     assert validate_upload_size(MAX_UPLOAD_BYTES) == MAX_UPLOAD_BYTES

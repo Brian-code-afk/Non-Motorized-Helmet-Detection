@@ -10,8 +10,16 @@ from collections import OrderedDict
 from typing import Any, Iterable, Mapping
 
 # ── 与前端共享的展示常量（改动必须两处同改，见 verify-contract） ──
-CLASS_LABELS = {"helmet": "佩戴头盔", "no_helmet": "未佩戴头盔"}
-CLASS_TONES = {"helmet": "success", "no_helmet": "danger"}
+CLASS_LABELS = {
+    "helmet": "佩戴头盔",
+    "no_helmet": "未佩戴头盔",
+    "two_wheeler": "非机动车",
+}
+CLASS_TONES = {
+    "helmet": "success",
+    "no_helmet": "danger",
+    "two_wheeler": "neutral",
+}
 EMPTY_TEXT = "--"
 NO_DETECTION_TEXT = "未检测到目标"
 STATE_LABELS = {
@@ -97,12 +105,17 @@ def class_stats(count: Mapping[str, int], names: Iterable[str]) -> list[dict]:
 
 
 def evaluate_state(count: Mapping[str, int]) -> str:
-    """展示状态判定：有未佩戴 → alert；有佩戴 → safe；都没有 → empty。"""
+    """展示状态判定：有未佩戴 → alert；有佩戴 → safe；只有 non-helmet 类 → empty。
+
+    two_wheeler 是辅助检测类，不参与头盔佩戴状态判定——只在类别统计里显示。
+    """
     if not count:
         return "empty"
     if int(count.get("no_helmet", 0)) > 0:
         return "alert"
-    return "safe"
+    if int(count.get("helmet", 0)) > 0:
+        return "safe"
+    return "empty"
 
 
 def state_label(state: str) -> str:
